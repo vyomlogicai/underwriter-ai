@@ -216,3 +216,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# BOP reference clone — keep guidebook JSON, drop large app outputs and PDF
+datasets/bop/outputs/
+datasets/bop/.git/
+datasets/bop/data/BOP_Guidebook.pdf
+
+# Local Phase 1+ artifacts
+ledger/
