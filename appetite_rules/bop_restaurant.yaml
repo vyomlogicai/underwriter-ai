@@ -1,0 +1,25 @@
+# Illustrative restaurant class rules (architecture §7.4). Business-type
+# narrative restrictions still fall through to Gemini when these do not fire.
+version: v1
+business_type: restaurant
+rules:
+  - id: BOP-REST-001
+    type: exclusion
+    field: annual_revenue
+    operator: ">"
+    value: 5000000
+    action: REJECT
+    citation: "BOP Guidebook §12.3 — Revenue cap for standard restaurant"
+    business_types:
+      - restaurant
+      - Restaurants
+
+  - id: BOP-REST-002
+    type: requirement
+    field: sprinkler_system
+    operator: missing
+    action: REFER
+    citation: "Sprinkler status required for restaurant class"
+    business_types:
+      - restaurant
+      - Restaurants

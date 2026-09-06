@@ -1,0 +1,11 @@
+version: v1
+source: Richardson et al. BOP paper Appendix A
+description: Quantitative risk screen. Cap at or above 1.75 is a hard REJECT.
+rules:
+  - id: BOP-LOGIT-001
+    type: screen
+    operator: logistic_cap
+    value: 1.75
+    action: REJECT
+    citation: "BOP logistic risk screen — cap ≥ 1.75"
+    description: Reject applications that fail the published statistical risk screen.

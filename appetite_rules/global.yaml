@@ -1,0 +1,124 @@
+version: v1
+source: datasets/bop/data/global_general_guidelines.json
+description: Sixteen global never-cover questions mapped to BOP G1–G16 fields.
+rules:
+  - id: GQ-01
+    type: exclusion
+    field_prefix: "G1:"
+    operator: yes_no
+    polarity: yes_fails
+    action: REFER
+    citation: "Global Exclusion GQ-01 — Hazardous materials storage, treatment, transport, or disposal"
+    description: Decline any applicant whose core business handles hazardous or toxic materials.
+
+  - id: GQ-02
+    type: exclusion
+    field_prefix: "G2:"
+    operator: yes_no
+    polarity: yes_fails
+    action: REFER
+    citation: "Global Exclusion GQ-02 — Sponsorship or operation of athletic teams or sporting events"
+    description: Decline accounts that organize, sponsor, or manage athletic teams or events.
+
+  - id: GQ-03
+    type: exclusion
+    field_prefix: "G3:"
+    operator: yes_no
+    polarity: yes_fails
+    action: REFER
+    citation: "Global Exclusion GQ-03 — Subcontractors without Certificates of Insurance or hold-harmless agreements"
+    description: Decline submissions where subcontractors lack proof of insurance.
+
+  - id: GQ-04
+    type: exclusion
+    field_prefix: "G4:"
+    operator: yes_no
+    polarity: yes_fails
+    action: REFER
+    citation: "Global Exclusion GQ-04 — Fraud, arson, or similar criminal conviction"
+    description: Decline if background screening reveals prior dishonest or intentional-loss offenses.
+
+  - id: GQ-05
+    type: exclusion
+    field_prefix: "G5:"
+    operator: yes_no
+    polarity: yes_fails
+    action: REFER
+    citation: "Global Exclusion GQ-05 — Policy cancellations, declinations, or non-renewals within three years"
+    description: Decline if prior carriers canceled or declined coverage for underwriting reasons.
+
+  - id: GQ-07
+    type: exclusion
+    field_prefix: "G7:"
+    operator: yes_no
+    polarity: no_fails
+    action: REFER
+    citation: "Global Exclusion GQ-07 — Lack of legally required Workers' Compensation coverage"
+    description: Decline applicants with employees but no active Workers' Compensation policy.
+    when:
+      - field: "NO. OF EMPLOYEES"
+        operator: ">"
+        value: 0
+
+  - id: GQ-10
+    type: exclusion
+    field_prefix: "G10:"
+    operator: yes_no
+    polarity: yes_fails
+    action: REFER
+    citation: "Global Exclusion GQ-10 — Manufacturing, mixing, relabeling, or repackaging of products"
+    description: Decline applicants performing product manufacturing beyond incidental private labeling.
+
+  - id: GQ-11
+    type: exclusion
+    field_prefix: "G11:"
+    operator: yes_no
+    polarity: yes_fails
+    action: REFER
+    citation: "Global Exclusion GQ-11 — Rental, loan, or leasing of equipment without contract or insurance transfer"
+    description: Decline if the insured rents or loans equipment without written agreements and COIs.
+
+  - id: GQ-12
+    type: exclusion
+    field_prefix: "G12:"
+    operator: yes_no
+    polarity: yes_fails
+    action: REFER
+    citation: "Global Exclusion GQ-12 — Unresolved bankruptcy, foreclosure, or serious financial distress"
+    description: Decline if the applicant is in active bankruptcy or has significant unpaid judgments.
+
+  - id: GQ-13
+    type: exclusion
+    field_prefix: "G13:"
+    operator: yes_no
+    polarity: yes_fails
+    action: REFER
+    citation: "Global Exclusion GQ-13 — Significant exposure to flammables, explosives, or reactive chemicals"
+    description: Decline operations presenting inherent combustion or explosion hazards.
+
+  - id: GQ-14
+    type: exclusion
+    field_prefix: "G14:"
+    operator: yes_no
+    polarity: yes_fails
+    action: REFER
+    citation: "Global Exclusion GQ-14 — Unmitigated catastrophe-prone property exposures"
+    description: Decline locations in catastrophe zones without appropriate mitigation.
+
+  - id: GQ-15
+    type: exclusion
+    field_prefix: "G15:"
+    operator: yes_no
+    polarity: yes_fails
+    action: REFER
+    citation: "Global Exclusion GQ-15 — Claims involving sexual misconduct, discrimination, or negligent hiring"
+    description: Decline applicants with substantiated SAM or discrimination claims.
+
+  - id: GQ-16
+    type: exclusion
+    field_prefix: "G16:"
+    operator: yes_no
+    polarity: yes_fails
+    action: REFER
+    citation: "Global Exclusion GQ-16 — Uncorrected fire or life-safety code violations"
+    description: Decline any property with open fire-code or life-safety violations at time of binding.

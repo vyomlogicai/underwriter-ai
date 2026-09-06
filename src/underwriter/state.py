@@ -1,7 +1,10 @@
 """LangGraph-facing underwriting state (architecture §5.3 + tenant_id)."""
 
-from datetime import datetime, timezone
-from typing import Literal, Optional, TypedDict
+from __future__ import annotations
+
+import operator
+from datetime import UTC, datetime
+from typing import Annotated, Literal, TypedDict
 from uuid import uuid4
 
 Decision = Literal["ACCEPT", "REJECT", "REFER_TO_HUMAN"]
@@ -13,14 +16,18 @@ SubmissionStatus = Literal[
     "completed",
     "failed",
 ]
+AppetiteStatus = Literal["IN_APPETITE", "OUT_OF_APPETITE", "UNCLEAR"]
+CompletenessStatus = Literal["COMPLETE", "MISSING_RECOVERABLE", "MISSING_IRRECOVERABLE"]
+TpdFinding = Literal["REVEALS_VIOLATION", "CONFIRMS_CLEAN", "STILL_AMBIGUOUS"]
+DecisionSource = Literal["rules", "agent", "critic", "human"]
 
 
 class DocumentRef(TypedDict):
     doc_id: str
     gcs_uri: str
     filename: str
-    doc_type: Optional[str]
-    classification_confidence: Optional[float]
+    doc_type: str | None
+    classification_confidence: float | None
 
 
 class AgentStepRecord(TypedDict):
@@ -28,11 +35,11 @@ class AgentStepRecord(TypedDict):
     timestamp: str
     input_summary: dict
     output: dict
-    model: Optional[str]
+    model: str | None
     latency_ms: int
 
 
-class UnderwritingState(TypedDict):
+class UnderwritingState(TypedDict, total=False):
     # Identity
     submission_id: str
     tenant_id: str
@@ -42,42 +49,69 @@ class UnderwritingState(TypedDict):
 
     # Intake
     source_channel: SourceChannel
-    broker_id: Optional[str]
+    broker_id: str | None
     line_of_business: str
-    effective_date: Optional[str]
+    effective_date: str | None
     documents: list[DocumentRef]
+    business_type: str
+    raw_application: dict
 
     # Extracted & enriched data
     extracted_fields: dict
     enrichment_data: dict
+    logistic_cap: float | None
 
     # Agent pipeline outputs
-    appetite_result: Optional[dict]
-    completeness_result: Optional[dict]
-    retrieval_context: list[dict]
+    appetite_result: dict | None
+    appetite_status: AppetiteStatus | None
+    completeness_result: dict | None
+    completeness_status: CompletenessStatus | None
+    tpd_finding: TpdFinding | None
+    retrieval_context: Annotated[list[dict], operator.add]
 
     # Decision
-    decision: Optional[Decision]
-    rationale: Optional[str]
-    decisive_facts: list[str]
-    guideline_citations: list[str]
-    confidence_score: Optional[float]
+    tentative_decision: Decision | None
+    decision: Decision | None
+    decision_source: DecisionSource | None
+    rationale: str | None
+    decisive_facts: Annotated[list[str], operator.add]
+    guideline_citations: Annotated[list[str], operator.add]
+    confidence_score: float | None
 
     # HITL
     hitl_required: bool
-    hitl_reason: Optional[str]
-    human_decision: Optional[Decision]
-    human_notes: Optional[str]
-    human_reviewer_id: Optional[str]
+    hitl_reason: str | None
+    human_decision: Decision | None
+    human_notes: str | None
+    human_reviewer_id: str | None
 
     # Audit
-    agent_steps: list[AgentStepRecord]
-    errors: list[dict]
+    agent_steps: Annotated[list[AgentStepRecord], operator.add]
+    errors: Annotated[list[dict], operator.add]
+    audit_record: dict | None
     status: SubmissionStatus
 
 
 def utc_now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
+
+
+def make_agent_step(
+    agent_name: str,
+    input_summary: dict,
+    output: dict,
+    *,
+    model: str | None = None,
+    latency_ms: int = 0,
+) -> AgentStepRecord:
+    return AgentStepRecord(
+        agent_name=agent_name,
+        timestamp=utc_now_iso(),
+        input_summary=input_summary,
+        output=output,
+        model=model,
+        latency_ms=latency_ms,
+    )
 
 
 def new_underwriting_state(
@@ -89,6 +123,8 @@ def new_underwriting_state(
     broker_id: str | None = None,
     effective_date: str | None = None,
     documents: list[DocumentRef] | None = None,
+    raw_application: dict | None = None,
+    extracted_fields: dict | None = None,
 ) -> UnderwritingState:
     """Build a received-state record with empty pipeline fields."""
     now = utc_now_iso()
@@ -104,12 +140,20 @@ def new_underwriting_state(
         line_of_business=line_of_business,
         effective_date=effective_date,
         documents=list(documents or []),
-        extracted_fields={},
+        business_type="",
+        raw_application=dict(raw_application or {}),
+        extracted_fields=dict(extracted_fields or {}),
         enrichment_data={},
+        logistic_cap=None,
         appetite_result=None,
+        appetite_status=None,
         completeness_result=None,
+        completeness_status=None,
+        tpd_finding=None,
         retrieval_context=[],
+        tentative_decision=None,
         decision=None,
+        decision_source=None,
         rationale=None,
         decisive_facts=[],
         guideline_citations=[],
@@ -121,5 +165,6 @@ def new_underwriting_state(
         human_reviewer_id=None,
         agent_steps=[],
         errors=[],
+        audit_record=None,
         status="received",
     )

@@ -18,6 +18,7 @@ dependencies = [
     "google-cloud-aiplatform>=1.80",
     "google-genai>=1.20",
     "python-dotenv>=1.0",
+    "pyyaml>=6.0",
 ]
 
 [project.optional-dependencies]
@@ -42,6 +43,7 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 markers = [
     "integration: live calls that require GCP/Vertex credentials",
+    "slow: full 635-app eval or other long-running checks",
 ]
 
 [tool.ruff]
